@@ -1,0 +1,188 @@
+{
+  "jury": {
+    "code": "REG-GAC-053",
+    "total_cell": "G25",
+    "city_cell": "C29",
+    "date_cell": "E29",
+    "criteria": [
+      {
+        "cell": "G19",
+        "label": "Calidad de la Presentación",
+        "min": 1,
+        "max": 2
+      },
+      {
+        "cell": "G20",
+        "label": "Estructura de la Presentación",
+        "min": 1,
+        "max": 2
+      },
+      {
+        "cell": "G21",
+        "label": "Contenido de la Presentación",
+        "min": 1,
+        "max": 2
+      },
+      {
+        "cell": "G22",
+        "label": "Dominio del tema",
+        "min": 1,
+        "max": 4
+      }
+    ]
+  },
+  "professional": {
+    "code": "REG-GAC-055",
+    "total_cell": "G28",
+    "city_cell": "B31",
+    "date_cell": "E31",
+    "criteria": [
+      {
+        "cell": "G15",
+        "label": "Cumplimiento del plan de trabajo",
+        "min": 0,
+        "max": 5
+      },
+      {
+        "cell": "G16",
+        "label": "Determinación del problema a resolver",
+        "min": 0,
+        "max": 3
+      },
+      {
+        "cell": "G17",
+        "label": "Determinación porque se debe resolver dicho problema",
+        "min": 0,
+        "max": 3
+      },
+      {
+        "cell": "G18",
+        "label": "Determinación para que se debe resolver dicho problema",
+        "min": 0,
+        "max": 3
+      },
+      {
+        "cell": "G19",
+        "label": "Nivel de complejidad del problema a resolver",
+        "min": 0,
+        "max": 3
+      },
+      {
+        "cell": "G20",
+        "label": "Aporte intelectual y obtención de resultados con el trabajo que se realizó",
+        "min": 0,
+        "max": 5
+      },
+      {
+        "cell": "G21",
+        "label": "Habilidad en la búsqueda de información",
+        "min": 0,
+        "max": 3
+      },
+      {
+        "cell": "G22",
+        "label": "Tabulación, interpretación, análisis de información",
+        "min": 0,
+        "max": 5
+      },
+      {
+        "cell": "G23",
+        "label": "Decisión, criterio, juicio en el enfoque y solución de problema",
+        "min": 0,
+        "max": 5
+      },
+      {
+        "cell": "G24",
+        "label": "Eficacia en la obtención de resultados y en la formulación de recomendaciones",
+        "min": 0,
+        "max": 5
+      },
+      {
+        "cell": "G25",
+        "label": "Rigurosidad metodológica",
+        "min": 0,
+        "max": 5
+      },
+      {
+        "cell": "G26",
+        "label": "Originalidad del trabajo de graduación",
+        "min": 0,
+        "max": 10
+      },
+      {
+        "cell": "G27",
+        "label": "Citas bibliográficas",
+        "min": 0,
+        "max": 5
+      }
+    ]
+  },
+  "technical": {
+    "code": "REG-GAC-056",
+    "total_cell": "G25",
+    "city_cell": "B28",
+    "date_cell": "E28",
+    "criteria": [
+      {
+        "cell": "G15",
+        "label": "Estructura del trabajo de graduación ajustada al formato correspondiente",
+        "min": 0,
+        "max": 3
+      },
+      {
+        "cell": "G16",
+        "label": "Ortografía",
+        "min": 0,
+        "max": 5
+      },
+      {
+        "cell": "G17",
+        "label": "Redacción",
+        "min": 0,
+        "max": 5
+      },
+      {
+        "cell": "G18",
+        "label": "Claridad en la expresión de ideas",
+        "min": 0,
+        "max": 2
+      },
+      {
+        "cell": "G19",
+        "label": "Ordenamiento sistemático de ideas",
+        "min": 0,
+        "max": 2
+      },
+      {
+        "cell": "G20",
+        "label": "Formulación de ideas propias en el enfoque del tema",
+        "min": 0,
+        "max": 2
+      },
+      {
+        "cell": "G21",
+        "label": "Habilidad para plantear objetivos",
+        "min": 0,
+        "max": 3
+      },
+      {
+        "cell": "G22",
+        "label": "Habilidad para plantear conclusiones y recomendaciones",
+        "min": 0,
+        "max": 3
+      },
+      {
+        "cell": "G23",
+        "label": "Capacidad de análisis y de síntesis",
+        "min": 0,
+        "max": 2
+      },
+      {
+        "cell": "G24",
+        "label": "Citas bibliográficas de acuerdo a normas APA",
+        "min": 0,
+        "max": 3
+      }
+    ]
+  }
+}
