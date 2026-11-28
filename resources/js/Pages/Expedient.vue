@@ -13,6 +13,7 @@ import { displayDate, roleLabels, type Evaluation, type RecordDetails, type Role
 const props = defineProps<{
     record: RecordDetails
     roles: Role[]
+    assignedRoles: Role[]
     rubrics: Record<Role, Rubric>
     evaluations: Partial<Record<Role, Evaluation>>
     advisorTotals: Partial<Record<Role, number>>
@@ -23,11 +24,12 @@ const props = defineProps<{
 }>()
 const page = usePage<{ auth: { user: User } }>()
 const admin = computed(() => page.props.auth.user.role === 'admin')
-const role = ref<Role>(props.roles[0]!)
+const role = ref<Role>(props.assignedRoles[0] ?? props.roles[0]!)
 const tab = ref<'sessions' | 'evaluation' | 'documents'>(role.value === 'jury' ? 'evaluation' : 'sessions')
 const editing = ref(false)
 const sessionsInRole = computed(() => props.sessions.filter(item => item.role === role.value))
 const advisor = computed(() => props.record[role.value]?.name ?? 'Por asignar')
+const canRecord = computed(() => props.assignedRoles.includes(role.value))
 const form = useForm({})
 const previewDialog = ref<HTMLDialogElement | null>(null)
 const previewFormat = ref('')
@@ -74,8 +76,8 @@ function fileUrl(format: string) {
             <button type="button" :aria-pressed="tab === 'evaluation'" @click="tab = 'evaluation'">Evaluación</button>
             <button type="button" :aria-pressed="tab === 'documents'" @click="tab = 'documents'">Documentos</button>
         </nav>
-        <SessionList v-if="role !== 'jury'" v-show="tab === 'sessions'" :key="'sessions-' + role" :id="record.id" :role="role" :sessions="sessionsInRole" :editable="!admin" />
-        <EvaluationForm v-show="tab === 'evaluation'" :key="'evaluation-' + role" :id="record.id" :role="role" :rubric="rubrics[role]" :evaluation="evaluations[role]" :editable="!admin" :advisor-totals="advisorTotals" :defense-date="record.defense_date" />
+        <SessionList v-if="role !== 'jury'" v-show="tab === 'sessions'" :key="'sessions-' + role" :id="record.id" :role="role" :sessions="sessionsInRole" :editable="canRecord" />
+        <EvaluationForm v-show="tab === 'evaluation'" :key="'evaluation-' + role" :id="record.id" :role="role" :rubric="rubrics[role]" :evaluation="evaluations[role]" :editable="canRecord" :advisor-totals="advisorTotals" :defense-date="record.defense_date" />
         <section v-if="tab === 'documents'" class="card panel">
             <div class="section-head"><div><h2>Documentos institucionales</h2><p>Descarga los archivos editables del expediente.</p></div></div>
             <ErrorList :errors="form.errors" />

@@ -7,12 +7,51 @@ use App\Models\User;
 use App\Services\Rubrics;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 use ZipArchive;
 
 class GraduationWorkflowTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_administrators_can_record_their_assigned_advisories_and_evaluations(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $otherAdmin = User::factory()->create(['role' => 'admin']);
+        $teacher = User::factory()->create(['role' => 'teacher']);
+        $data = [
+            'student' => 'Estudiante de Prueba', 'account' => '001234', 'career' => 'Ingeniería',
+            'topic' => 'Expediente de prueba', 'city' => 'Tegucigalpa', 'defense_date' => '2026-11-27',
+            'professional_id' => $admin->id, 'technical_id' => $teacher->id, 'jury_id' => null,
+        ];
+
+        $this->actingAs($admin)->get('/')->assertInertia(fn (Assert $page) => $page
+            ->component('Dashboard')->has('teachers', 3));
+        $this->post('/expedientes', $data)->assertSessionHasNoErrors()->assertRedirect();
+        $record = Expedient::firstOrFail();
+        $url = '/expedientes/'.$record->id;
+
+        $this->from($url)->patch($url, [...$data, 'technical_id' => $admin->id])
+            ->assertSessionHasErrors('technical_id');
+        $this->patch($url, [...$data, 'professional_id' => $otherAdmin->id, 'technical_id' => $admin->id])
+            ->assertSessionHasNoErrors();
+        $this->get($url)->assertInertia(fn (Assert $page) => $page
+            ->component('Expedient')->where('assignedRoles', ['technical']));
+
+        $session = ['held_on' => '2026-11-27', 'starts_at' => '09:00', 'ends_at' => '10:00', 'review' => 'Revisión de prueba'];
+        $this->post($url.'/asesorias/professional', $session)->assertForbidden();
+        $this->post($url.'/asesorias/technical', $session)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('advisory_sessions', ['advisor_id' => $admin->id, 'role' => 'technical']);
+
+        $scores = array_column(Rubrics::all()['technical']['criteria'], 'max');
+        $this->put($url.'/evaluaciones/professional', [])->assertForbidden();
+        $this->put($url.'/evaluaciones/technical', ['scores' => $scores, 'revision' => 0, 'finalize' => true])
+            ->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('evaluations', ['evaluator_id' => $admin->id, 'subtotal' => 30]);
+        $this->get('/docentes')->assertOk();
+        $this->actingAs($teacher)->get($url)->assertForbidden();
+    }
 
     public function test_assigned_teachers_capture_sessions_and_scores_and_export_institutional_documents(): void
     {

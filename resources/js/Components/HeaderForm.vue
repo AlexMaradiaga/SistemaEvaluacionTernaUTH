@@ -26,7 +26,7 @@ function submit() {
 <template>
     <section class="card editor">
         <h2>{{ id ? 'Editar encabezado' : 'Nuevo expediente' }}</h2>
-        <p v-if="teachers.length < 2" class="alert warning">Registra al menos dos docentes para asignar las asesorías.</p>
+        <p v-if="teachers.length < 2" class="alert warning">Se requieren dos personas distintas para asignar las asesorías.</p>
         <form class="form-grid" @submit.prevent="submit">
             <ErrorList class="wide" :errors="form.errors" />
             <label>Nombre completo del egresado<input v-model="form.student" required maxlength="160" autocomplete="off"></label>
@@ -35,10 +35,10 @@ function submit() {
             <label>Ciudad<input v-model="form.city" required maxlength="100"></label>
             <label class="wide">Tema del trabajo de graduación<textarea v-model="form.topic" required maxlength="500" rows="2"></textarea></label>
             <label>Asesor profesional
-                <select v-model="form.professional_id" aria-label="Asesor profesional" required><option :value="null" disabled>Seleccionar docente</option><option v-for="teacher in teachers" :key="teacher.id" :value="teacher.id">{{ teacher.name }}</option></select>
+                <select v-model="form.professional_id" aria-label="Asesor profesional" required><option :value="null" disabled>Seleccionar asesor profesional</option><option v-for="teacher in teachers" :key="teacher.id" :value="teacher.id">{{ teacher.name }}</option></select>
             </label>
             <label>Asesor técnico
-                <select v-model="form.technical_id" aria-label="Asesor técnico" required><option :value="null" disabled>Seleccionar docente</option><option v-for="teacher in teachers" :key="teacher.id" :value="teacher.id">{{ teacher.name }}</option></select>
+                <select v-model="form.technical_id" aria-label="Asesor técnico" required><option :value="null" disabled>Seleccionar asesor técnico</option><option v-for="teacher in teachers" :key="teacher.id" :value="teacher.id">{{ teacher.name }}</option></select>
             </label>
             <label>Tercer evaluador
                 <select v-model="form.jury_id" aria-label="Tercer evaluador"><option :value="null">Por asignar</option><option v-for="teacher in teachers" :key="teacher.id" :value="teacher.id">{{ teacher.name }}</option></select>

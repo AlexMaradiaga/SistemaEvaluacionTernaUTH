@@ -34,6 +34,7 @@ Route::middleware(['auth', 'cache.headers:private;no_store'])->group(function ()
     Route::get('/', [ExpedientController::class, 'index'])->name('home');
     Route::get('/docentes', [ExpedientController::class, 'teachers']);
     Route::post('/docentes', [ExpedientController::class, 'createTeacher']);
+    Route::patch('/docentes/{teacher}/contrasena', [ExpedientController::class, 'updateTeacherPassword']);
     Route::post('/expedientes', [ExpedientController::class, 'create']);
     Route::patch('/expedientes/{expedient}', [ExpedientController::class, 'update']);
     Route::get('/expedientes/{expedient}', [ExpedientController::class, 'show'])->name('expedients.show');

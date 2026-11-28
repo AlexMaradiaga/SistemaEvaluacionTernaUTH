@@ -17,6 +17,8 @@ use Inertia\Inertia;
 
 class ExpedientController extends Controller
 {
+    private const EVALUATOR_ACCOUNT_ROLES = ['teacher', 'admin'];
+
     public function index(Request $request)
     {
         $user = $request->user();
@@ -43,7 +45,7 @@ class ExpedientController extends Controller
         return Inertia::render('Dashboard', [
             'records' => $records,
             'search' => $term,
-            'teachers' => $admin ? $this->teacherOptions() : [],
+            'teachers' => $admin ? $this->evaluatorOptions() : [],
         ]);
     }
 
@@ -58,10 +60,28 @@ class ExpedientController extends Controller
     {
         $this->requireAdmin($request);
         $request->merge(['email' => strtolower(trim($request->string('email')->toString()))]);
-        $data = $request->validate(['name' => 'required|string|max:160', 'email' => 'required|email|max:200|unique:users,email', 'password' => ['required', Password::min(12)]]);
+        $data = $request->validate([
+            'name' => 'required|string|max:160',
+            'email' => 'required|email|max:200|unique:users,email',
+            'password' => $this->teacherPasswordRules(),
+        ]);
         User::forceCreate([...$data, 'password' => Hash::make($data['password']), 'role' => 'teacher']);
 
         return back()->with('notice', 'Docente registrado.');
+    }
+
+    public function updateTeacherPassword(Request $request, User $teacher)
+    {
+        $this->requireAdmin($request);
+        abort_unless($teacher->role === 'teacher', 404);
+
+        $data = $request->validate(['password' => $this->teacherPasswordRules()]);
+        $teacher->forceFill([
+            'password' => Hash::make($data['password']),
+            'remember_token' => null,
+        ])->save();
+
+        return back()->with('notice', 'Contraseña del docente actualizada.');
     }
 
     public function create(Request $request)
@@ -101,7 +121,8 @@ class ExpedientController extends Controller
     public function show(Request $request, Expedient $expedient)
     {
         $admin = $request->user()->role === 'admin';
-        $roles = $admin ? Expedient::ROLES : $expedient->rolesFor($request->user());
+        $assignedRoles = $expedient->rolesFor($request->user());
+        $roles = $admin ? Expedient::ROLES : $assignedRoles;
         abort_if($roles === [], 403);
         $evaluations = $expedient->evaluations()->whereIn('role', $roles)->get()->keyBy('role');
         $authorizedDocumentTypes = collect($roles)->flatMap(fn ($role) => [$role.'-docx', $role.'-xlsx']);
@@ -109,11 +130,12 @@ class ExpedientController extends Controller
         return Inertia::render('Expedient', [
             'record' => $expedient->load('professional:id,name', 'technical:id,name', 'jury:id,name'),
             'roles' => $roles,
+            'assignedRoles' => $assignedRoles,
             'rubrics' => Rubrics::all(),
             'sessions' => $expedient->sessions()->whereIn('role', $roles)->orderBy('held_on')->orderBy('starts_at')->get(),
             'evaluations' => (object) $evaluations->all(),
             'advisorTotals' => ($admin || in_array('jury', $roles, true)) ? $this->advisorTotals($expedient) : [],
-            'teachers' => $admin ? $this->teacherOptions() : [],
+            'teachers' => $admin ? $this->evaluatorOptions() : [],
             'sharepoint' => filled(config('services.sharepoint.drive')),
             'documents' => DB::table('document_exports')->where('expedient_id', $expedient->id)->whereIn('type', $authorizedDocumentTypes)
                 ->orderByDesc('id')->get(['type', 'filename', 'web_url']),
@@ -193,7 +215,7 @@ class ExpedientController extends Controller
     private function header(Request $request): array
     {
         $request->merge(['jury_id' => $request->input('jury_id')]);
-        $teacher = Rule::exists('users', 'id')->where('role', 'teacher');
+        $evaluator = Rule::exists('users', 'id')->whereIn('role', self::EVALUATOR_ACCOUNT_ROLES);
 
         return $request->validate([
             'student' => 'required|string|max:160',
@@ -202,15 +224,29 @@ class ExpedientController extends Controller
             'topic' => 'required|string|max:500',
             'city' => 'required|string|max:100',
             'defense_date' => 'nullable|date_format:Y-m-d',
-            'professional_id' => ['required', 'integer', $teacher],
-            'technical_id' => ['required', 'integer', 'different:professional_id', $teacher],
-            'jury_id' => ['nullable', 'integer', 'different:professional_id,technical_id', $teacher],
+            'professional_id' => ['required', 'integer', $evaluator],
+            'technical_id' => ['required', 'integer', 'different:professional_id', $evaluator],
+            'jury_id' => ['nullable', 'integer', 'different:professional_id,technical_id', $evaluator],
         ]);
     }
 
-    private function teacherOptions()
+    private function evaluatorOptions()
     {
-        return User::where('role', 'teacher')->orderBy('name')->get(['id', 'name']);
+        return User::whereIn('role', self::EVALUATOR_ACCOUNT_ROLES)->orderBy('name')->get(['id', 'name']);
+    }
+
+    private function teacherPasswordRules(): array
+    {
+        return [
+            'bail', 'required', 'string', Password::min(12),
+            function (string $attribute, string $value, \Closure $fail): void {
+                if (str_contains($value, "\0")) {
+                    $fail('La contraseña contiene un carácter no válido.');
+                } elseif (config('hashing.driver') === 'bcrypt' && strlen($value) > 72) {
+                    $fail('La contraseña no puede superar 72 bytes.');
+                }
+            },
+        ];
     }
 
     private function requireAdmin(Request $request): void
