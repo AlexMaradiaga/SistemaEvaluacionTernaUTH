@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Evaluation;
 use App\Models\Expedient;
 use App\Models\User;
 use App\Services\Rubrics;
@@ -14,6 +15,18 @@ use ZipArchive;
 class GraduationWorkflowTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_scores_serialize_when_the_database_driver_already_decoded_the_json(): void
+    {
+        $scores = [5, 0, null, 3];
+        $fromLibsql = (new Evaluation)->setRawAttributes(['scores' => $scores]);
+        $fromSqlite = new Evaluation(['scores' => $scores]);
+
+        $this->assertSame($scores, $fromLibsql->scores);
+        $this->assertSame($scores, $fromLibsql->toArray()['scores']);
+        $this->assertSame($scores, $fromSqlite->toArray()['scores']);
+        $this->assertSame('[5,0,null,3]', $fromSqlite->getAttributes()['scores']);
+    }
 
     public function test_administrators_can_record_their_assigned_advisories_and_evaluations(): void
     {
