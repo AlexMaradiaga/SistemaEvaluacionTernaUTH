@@ -80,7 +80,7 @@ class InstitutionalDocuments
             '{{advisor}}' => $record->$role->name, '{{student}}' => $record->student,
             '{{career}}' => $record->career, '{{account}}' => $record->account, '{{topic}}' => $record->topic,
         ];
-        foreach ($query->query('//w:body/w:p/w:r/w:t') as $text) {
+        foreach ($query->query('//w:body//w:r/w:t') as $text) {
             $this->wordText($xml, $text, strtr($text->textContent, $merge));
         }
 
@@ -94,10 +94,10 @@ class InstitutionalDocuments
                 '{{review}}' => $session->review,
                 '{{observations}}' => $session->observations ?? '',
             ];
-            foreach ($block as $paragraph) {
-                $clone = $paragraph->cloneNode(true);
+            foreach ($block as $element) {
+                $clone = $element->cloneNode(true);
                 $body->insertBefore($clone, $end);
-                foreach ($query->query('w:r/w:t', $clone) as $text) {
+                foreach ($query->query('.//w:r/w:t', $clone) as $text) {
                     $this->wordText($xml, $text, strtr($text->textContent, $fields));
                 }
             }
