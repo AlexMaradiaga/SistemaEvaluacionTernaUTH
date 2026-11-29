@@ -1,5 +1,5 @@
 const offlinePage = '/sin-conexion.html'
-const cacheName = 'terna-uth-offline-v1'
+const cacheName = 'terna-uth-offline-v2'
 
 self.addEventListener('install', event => {
     event.waitUntil(caches.open(cacheName).then(cache => cache.add(offlinePage)).then(() => self.skipWaiting()))

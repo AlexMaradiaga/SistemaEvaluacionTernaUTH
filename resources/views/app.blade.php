@@ -13,5 +13,6 @@
 </head>
 <body>
     @inertia
+    <footer class="company-credit">DEVFORTRESS</footer>
 </body>
 </html>
