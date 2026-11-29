@@ -22,7 +22,7 @@ a { color: var(--blue); text-decoration: none; }
 button, input, textarea, select { font: inherit; }
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid #709cff; outline-offset: 2px; }
 .shell { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
-.sidebar { position: sticky; top: 0; display: flex; flex-direction: column; height: 100vh; background: var(--navy); color: white; padding: 25px 17px; }
+.sidebar { position: sticky; top: 0; display: flex; flex-direction: column; height: 100vh; overflow-y: auto; background: var(--navy); color: white; padding: 25px 17px; }
 .brand { display: flex; align-items: center; gap: 12px; color: inherit; padding: 0 4px; }
 .brand strong, .brand small { display: block; }
 .brand small { margin-top: 3px; color: #bdc9e5; font-size: .74rem; }
@@ -30,14 +30,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .navigation { display: grid; gap: 6px; margin-top: 43px; }
 .navigation a, .nav-action { min-height: 45px; padding: 10px 12px; display: flex; align-items: center; gap: 11px; font-size: .92rem; font-weight: 600; color: #c9d4f1; border: 0; background: transparent; cursor: pointer; border-radius: 8px; text-align: left; }
 .navigation a:hover, .nav-action:hover, .navigation a.current { color: #fff; background: #254276; }
-.sidebar-foot { margin-top: auto; display: grid; gap: 15px; padding-top: 30px; }
+.sidebar-foot { margin-top: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-top: 30px; }
 .identity { display: flex; align-items: center; gap: 9px; border-top: 1px solid #324470; padding-top: 16px; }
 .identity > div { min-width: 0; flex: 1; }
 .identity strong, .identity small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .identity strong { font-size: .82rem; }
 .identity small { color: #bcc9e7; font-size: .73rem; margin-top: 2px; }
-.avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #38548b; font-size: .72rem; font-weight: 700; }
-.logout { color: white; background: transparent; border: 0; border-radius: 6px; padding: 6px; cursor: pointer; }
+.avatar { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 34px; border-radius: 50%; background: #38548b; font-size: .72rem; font-weight: 700; }
+.logout { color: white; background: #254276; }
 .logout:hover { background: #324a7b; }
 .topbar { height: 65px; padding: 0 clamp(18px, 4vw, 47px); display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); background: white; color: var(--muted); font-weight: 600; font-size: .88rem; }
 .top-role { margin-left: auto; color: var(--ink); }

@@ -53,8 +53,10 @@ async function install() {
                 <div class="identity">
                     <span class="avatar">{{ initials }}</span>
                     <div><strong>{{ user.name }}</strong><small>{{ user.role === 'admin' ? 'Administración' : 'Docente' }}</small></div>
-                    <Link href="/salir" method="post" as="button" class="logout" aria-label="Cerrar sesión" title="Cerrar sesión"><LogOut :size="18" /></Link>
                 </div>
+                <Link href="/salir" method="post" as="button" class="nav-action logout">
+                    <LogOut :size="18" aria-hidden="true" /> Salir
+                </Link>
             </div>
         </aside>
         <div class="main">
